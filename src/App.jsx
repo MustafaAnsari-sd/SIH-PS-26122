@@ -48,22 +48,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-on-background flex antialiased">
-      {/* Fixed Sidebar */}
+      {/* Fixed Left Sidebar (w-64) */}
       <Sidebar />
 
-      {/* Main Content Area */}
-      <div className="pl-72 flex-1 flex flex-col min-h-screen">
+      {/* Main Layout Area */}
+      <div className="pl-64 flex-1 flex flex-col min-h-screen">
+        {/* Fixed Top Header (left-64) */}
         <Header />
 
-        <main className="relative pt-20 px-lg md:px-xl pb-28 min-h-screen bg-background">
+        {/* Scrollable Main Content Container */}
+        <main className="relative pt-20 px-4 md:px-8 pb-40 min-h-screen bg-background max-w-[1600px] w-full">
           {renderActiveTab()}
         </main>
       </div>
 
-      {/* Floating 11-Step Interactive Presentation Demo Controller */}
+      {/* Presentation Demo Controller */}
       <DemoStoryController />
 
-      {/* 15-Field Actual Progress Record Inspection Modal */}
+      {/* 15-Field Progress Record Modal */}
       <ActualProgressRecordModal />
     </div>
   );
