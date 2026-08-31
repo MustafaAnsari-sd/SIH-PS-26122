@@ -2,25 +2,29 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function AuditTrail() {
-  const { auditLog, handleExportCSV } = useApp();
+  const { auditLog, handleExportCSV, setSelectedProgressRecord, activities } = useApp();
   const [selectedAudit, setSelectedAudit] = useState(auditLog[0] || null);
 
   return (
-    <div className="flex flex-col w-full gap-xl">
+    <div className="flex flex-col w-full gap-xl pb-20">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end pb-md border-b border-surface-variant gap-md">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end pb-xs border-b border-surface-variant gap-md">
         <div>
-          <h1 className="font-h1 text-3xl md:text-4xl text-on-surface font-bold tracking-tight">
-            Project Audit Trail
-          </h1>
-          <p className="font-body-lg text-sm text-on-surface-variant mt-xs">
-            Traceable history of AI extractions, confidence scores, and planner verifications for master schedule compliance.
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-3xl">policy</span>
+            <h1 className="font-h1 text-2xl md:text-3xl text-on-surface font-bold tracking-tight">
+              Project Audit Trail (Traceability &amp; Governance)
+            </h1>
+          </div>
+          <p className="font-body-md text-xs md:text-sm text-on-surface-variant mt-0.5">
+            Full chain of custody tracking raw supervisor inputs, AI entity normalization, confidence scores, and planner verifications.
           </p>
         </div>
-        <div className="flex gap-sm">
+
+        <div className="flex gap-xs">
           <button
             onClick={handleExportCSV}
-            className="bg-primary text-on-primary px-md py-sm font-label-caps text-xs font-bold hover:bg-black transition-colors flex items-center gap-xs shadow-sm"
+            className="bg-primary text-on-primary px-md py-2 font-label-caps text-xs font-bold hover:bg-black transition-colors flex items-center gap-1 shadow-sm"
           >
             <span className="material-symbols-outlined text-[16px]">download</span>
             EXPORT AUDIT LOG
@@ -28,107 +32,115 @@ export default function AuditTrail() {
         </div>
       </div>
 
-      {/* Main Grid */}
+      {/* Main Grid: Chain of Custody Detail Left vs Chronological List Right */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-xl">
-        {/* Left Column: Chain of Custody Detail (8 cols) */}
-        <div className="xl:col-span-8 flex flex-col gap-lg bg-surface-container border border-surface-variant p-xl shadow-sm relative overflow-hidden">
+        {/* Left Column: End-to-End Traceability Visualizer (8 cols) */}
+        <div className="xl:col-span-8 flex flex-col gap-lg bg-surface border border-outline-variant p-lg shadow-sm">
           {selectedAudit ? (
             <>
-              <div className="flex justify-between items-center pb-md border-b border-surface-variant">
-                <div className="flex items-center gap-md">
-                  <span className="font-label-caps text-[11px] text-on-surface-variant px-2 py-0.5 bg-surface border border-outline-variant font-bold">
-                    AUDIT RECORD: {selectedAudit.id}
+              {/* Record Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-xs border-b border-surface-variant gap-sm">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-data text-xs bg-surface-container px-2 py-0.5 border border-outline-variant font-bold">
+                    RECORD: {selectedAudit.id}
                   </span>
-                  <span className="font-h3 text-xl text-on-surface font-bold">
+                  <span className="font-h3 text-base font-bold text-on-surface">
                     {selectedAudit.activityId} — {selectedAudit.activityName}
                   </span>
                 </div>
-                <span className="bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] px-2 py-0.5 font-label-caps text-xs font-bold flex items-center gap-1">
+
+                <span className="bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] px-2 py-0.5 font-mono-data text-xs font-bold flex items-center gap-1">
                   <span className="material-symbols-outlined text-[14px]">check_circle</span>
                   {selectedAudit.status}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
-                <div className="flex flex-col gap-1">
-                  <span className="font-label-caps text-[10px] text-on-surface-variant font-bold uppercase">
-                    Source Document
-                  </span>
-                  <div className="flex items-center gap-2 p-2 bg-surface border border-outline-variant text-xs font-mono-data font-bold">
-                    <span className="material-symbols-outlined text-secondary text-[18px]">description</span>
-                    <span>{selectedAudit.sourceDoc}</span>
-                  </div>
-                </div>
+              {/* End-to-End Traceability Flow Box */}
+              <div className="p-md bg-inverse-surface text-white border-l-4 border-primary-container shadow-md flex flex-col gap-sm">
+                <span className="font-label-caps text-[10px] text-primary-container font-bold uppercase tracking-wider">
+                  Complete Provenance Chain (Input → AI → Schedule Commit)
+                </span>
 
-                <div className="flex flex-col gap-1">
-                  <span className="font-label-caps text-[10px] text-on-surface-variant font-bold uppercase">
-                    Logged Timestamp
-                  </span>
-                  <div className="p-2 bg-surface border border-outline-variant text-xs font-mono-data">
-                    {selectedAudit.timestamp}
+                <div className="flex flex-col gap-2 font-mono-data text-xs">
+                  {/* Step 1: Source */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-white/10 flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span className="text-tertiary-fixed">Source:</span>
+                    <span className="text-white font-bold">{selectedAudit.sourceDoc}</span>
+                    <span className="text-tertiary-fixed">({selectedAudit.discipline} • {selectedAudit.timestamp})</span>
                   </div>
-                </div>
 
-                <div className="sm:col-span-2 flex flex-col gap-1">
-                  <span className="font-label-caps text-[10px] text-on-surface-variant font-bold uppercase flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">format_quote</span>
-                    Original Field Statement (Raw Input)
-                  </span>
-                  <div className="p-md bg-surface border-l-4 border-l-primary border-t border-r border-b border-surface-variant">
-                    <p className="font-body-md text-sm text-on-surface italic font-medium">
-                      "{selectedAudit.rawStatement}"
-                    </p>
+                  {/* Step 2: Extraction */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-white/10 flex items-center justify-center text-[10px] font-bold">2</span>
+                    <span className="text-tertiary-fixed">Extraction Engine:</span>
+                    <span className="text-primary-container font-bold">Gemini 2.5 Multi-Discipline NER</span>
                   </div>
-                </div>
 
-                {/* AI Extracted Logic Box */}
-                <div className="sm:col-span-2 flex flex-col gap-1">
-                  <div className="flex gap-md relative">
-                    <div className="w-10 h-10 bg-surface flex items-center justify-center border border-outline-variant shrink-0 mt-4 shadow-sm">
-                      <span className="material-symbols-outlined text-primary text-[22px]">smart_toy</span>
-                    </div>
-                    <div className="flex-1 bg-surface border border-surface-variant p-md shadow-sm">
-                      <span className="font-label-caps text-[10px] text-on-surface-variant mb-2 block font-bold uppercase">
-                        AI Extracted Logic & Normalization
-                      </span>
-                      <div className="font-mono-data text-xs text-on-surface bg-surface-container-low p-2 border border-outline-variant mb-3 font-semibold">
-                        {selectedAudit.extractedLogic}
-                      </div>
-                      <div className="grid grid-cols-2 gap-md pt-2 border-t border-surface-variant text-xs font-mono-data">
-                        <div>
-                          <span className="text-tertiary block text-[10px] font-label-caps">MATCHED NODE</span>
-                          <span className="font-bold text-on-surface">{selectedAudit.matchedNode}</span>
-                        </div>
-                        <div>
-                          <span className="text-tertiary block text-[10px] font-label-caps">CONFIDENCE</span>
-                          <span className="font-bold text-[#2E7D32]">{selectedAudit.confidence}%</span>
-                        </div>
-                      </div>
-                    </div>
+                  {/* Step 3: Schedule Match */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-white/10 flex items-center justify-center text-[10px] font-bold">3</span>
+                    <span className="text-tertiary-fixed">Schedule Match:</span>
+                    <span className="text-white font-bold">{selectedAudit.matchedNode}</span>
                   </div>
-                </div>
 
-                {/* Final Sign-off Box */}
-                <div className="sm:col-span-2 flex flex-col gap-1">
-                  <div className="flex gap-md relative">
-                    <div className="w-10 h-10 bg-surface flex items-center justify-center border border-outline-variant shrink-0 mt-2 shadow-sm">
-                      <span className="material-symbols-outlined text-secondary text-[22px]">person</span>
-                    </div>
-                    <div className="flex-1 bg-surface border border-surface-variant p-md shadow-sm">
-                      <span className="font-label-caps text-[10px] text-on-surface-variant mb-1 block font-bold uppercase">
-                        Master Schedule Commit & Governance
-                      </span>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-body-md font-bold text-on-surface">
-                          {selectedAudit.finalAction}
-                        </span>
-                        <span className="font-mono-data text-[11px] text-tertiary">
-                          Signer: {selectedAudit.verifiedBy}
-                        </span>
-                      </div>
-                    </div>
+                  {/* Step 4: Confidence */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-white/10 flex items-center justify-center text-[10px] font-bold">4</span>
+                    <span className="text-tertiary-fixed">Confidence Score:</span>
+                    <span className="text-[#2E7D32] bg-[#E8F5E9] px-1.5 py-0.2 font-bold">{selectedAudit.confidence}%</span>
+                  </div>
+
+                  {/* Step 5: Planner Status */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-white/10 flex items-center justify-center text-[10px] font-bold">5</span>
+                    <span className="text-tertiary-fixed">Planner Governance:</span>
+                    <span className="text-white font-bold">{selectedAudit.finalAction}</span>
+                  </div>
+
+                  {/* Step 6: Master Schedule Update */}
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 bg-[#2E7D32] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                    <span className="text-tertiary-fixed">Actual Finish Recorded:</span>
+                    <span className="text-[#2E7D32] font-bold">16 Aug 2026 (Reconciled with Primavera P6)</span>
                   </div>
                 </div>
+              </div>
+
+              {/* Raw Input Box */}
+              <div className="flex flex-col gap-1 text-xs">
+                <span className="font-label-caps text-[10px] text-tertiary uppercase font-bold">
+                  Original Field Statement (Raw Input)
+                </span>
+                <div className="p-md bg-surface-container-low border-l-4 border-l-primary border-t border-r border-b border-outline-variant">
+                  <p className="font-body-md text-xs sm:text-sm text-on-surface italic font-bold">
+                    "{selectedAudit.rawStatement}"
+                  </p>
+                </div>
+              </div>
+
+              {/* Logic Normalization Box */}
+              <div className="flex flex-col gap-1 text-xs">
+                <span className="font-label-caps text-[10px] text-tertiary uppercase font-bold">
+                  Extracted Logic &amp; Normalization
+                </span>
+                <div className="p-md bg-surface-container border border-outline-variant font-mono-data text-xs font-bold text-on-surface">
+                  {selectedAudit.extractedLogic}
+                </div>
+              </div>
+
+              {/* Verified By Footer */}
+              <div className="pt-2 border-t border-outline-variant/40 flex items-center justify-between text-xs font-mono-data">
+                <span className="text-tertiary">Signer / Engine: {selectedAudit.verifiedBy}</span>
+                <button
+                  onClick={() => {
+                    const matchAct = activities.find((a) => a.id === selectedAudit.activityId || a.code === selectedAudit.activityId) || activities[0];
+                    setSelectedProgressRecord(matchAct);
+                  }}
+                  className="text-primary font-bold hover:underline"
+                >
+                  OPEN 15-FIELD PROGRESS DRAWER →
+                </button>
               </div>
             </>
           ) : (
@@ -136,11 +148,11 @@ export default function AuditTrail() {
           )}
         </div>
 
-        {/* Right Column: Chronological Audit Log (4 cols) */}
-        <div className="xl:col-span-4 flex flex-col bg-surface border border-surface-variant shadow-sm h-full max-h-[640px]">
+        {/* Right Column: Chronological Audit Records (4 cols) */}
+        <div className="xl:col-span-4 flex flex-col bg-surface border border-outline-variant shadow-sm h-full max-h-[640px]">
           <div className="p-md border-b border-surface-variant bg-surface-container-low flex justify-between items-center">
-            <h3 className="font-h3 text-base text-on-surface font-bold">Chronological Audit Log</h3>
-            <span className="material-symbols-outlined text-on-surface-variant text-[20px]">history</span>
+            <h3 className="font-h3 text-sm font-bold text-on-surface">Audit Records ({auditLog.length})</h3>
+            <span className="material-symbols-outlined text-tertiary text-[20px]">history</span>
           </div>
 
           <div className="flex-1 overflow-y-auto p-md flex flex-col gap-sm divide-y divide-surface-variant">
@@ -150,23 +162,24 @@ export default function AuditTrail() {
                 <div
                   key={log.id}
                   onClick={() => setSelectedAudit(log)}
-                  className={`p-3 transition-colors cursor-pointer flex flex-col gap-1 ${
-                    isSelected ? 'bg-primary-container/20 border-l-4 border-primary' : 'hover:bg-surface-container-low'
+                  className={`p-3 transition-all cursor-pointer flex flex-col gap-1 ${
+                    isSelected
+                      ? 'bg-primary-container/20 border-l-4 border-primary'
+                      : 'hover:bg-surface-container-low'
                   }`}
                 >
                   <div className="flex justify-between items-center text-xs font-mono-data">
                     <span className="font-bold text-primary">{log.activityId}</span>
-                    <span className="text-tertiary text-[10px]">{log.timestamp.slice(12)}</span>
+                    <span className="text-tertiary text-[10px]">{log.timestamp}</span>
                   </div>
-                  <span className="font-body-sm text-xs font-bold text-on-surface truncate">
+
+                  <span className="font-body-md text-xs font-bold text-on-surface truncate">
                     {log.activityName}
                   </span>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant line-clamp-1 italic">
-                    "{log.rawStatement}"
-                  </p>
-                  <div className="flex items-center justify-between text-[10px] font-mono-data text-tertiary pt-1">
+
+                  <div className="flex items-center justify-between text-[10px] font-mono-data text-tertiary mt-1">
                     <span>{log.discipline}</span>
-                    <span className="text-[#2E7D32] font-bold">{log.confidence}% Conf.</span>
+                    <span className="text-[#2E7D32] font-bold">{log.confidence}% Conf</span>
                   </div>
                 </div>
               );

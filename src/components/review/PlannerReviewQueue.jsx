@@ -10,19 +10,20 @@ export default function PlannerReviewQueue() {
     createNewL6Activity,
     rejectReviewItem,
     batchApproveAllReviews,
+    setSelectedProgressRecord,
     showToast
   } = useApp();
 
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
   const [selectedItemForAction, setSelectedItemForAction] = useState(null);
-  const [actionType, setActionType] = useState(null); // 'remap' or 'create-l6'
-  const [targetRemapId, setTargetRemapId] = useState("");
-  const [newL6Code, setNewL6Code] = useState("");
-  const [newL6Name, setNewL6Name] = useState("");
+  const [actionType, setActionType] = useState(null); // 'remap' or 'create-l6' or 'search'
+  const [targetRemapId, setTargetRemapId] = useState("PIP-101");
+  const [newL6Code, setNewL6Code] = useState("PIP-112");
+  const [newL6Name, setNewL6Name] = useState("Temporary Pipe Support Installation (Area Unit 2)");
   const [newL6Discipline, setNewL6Discipline] = useState("Piping");
+  const [searchScheduleQuery, setSearchScheduleQuery] = useState("");
 
-  // Filtering
   const filteredQueue = reviewQueue.filter((item) => {
     if (activeFilter === 'needs-review' && item.status !== 'NEEDS_REVIEW') return false;
     if (activeFilter === 'unmatched' && item.status !== 'UNMATCHED') return false;
@@ -33,15 +34,21 @@ export default function PlannerReviewQueue() {
   const openRemapModal = (item) => {
     setSelectedItemForAction(item);
     setActionType('remap');
-    setTargetRemapId(item.suggestedId || activities[0]?.id);
+    setTargetRemapId(item.suggestedId || "PIP-101");
   };
 
   const openCreateL6Modal = (item) => {
     setSelectedItemForAction(item);
     setActionType('create-l6');
-    setNewL6Code(`ACT-${Math.floor(1000 + Math.random() * 9000)}`);
+    setNewL6Code(`PIP-${Math.floor(110 + Math.random() * 800)}`);
     setNewL6Name(item.rawText);
-    setNewL6Discipline(item.discipline);
+    setNewL6Discipline(item.discipline || "Piping");
+  };
+
+  const openSearchModal = (item) => {
+    setSelectedItemForAction(item);
+    setActionType('search');
+    setSearchScheduleQuery(item.rawText);
   };
 
   const handleExecuteRemap = () => {
@@ -53,343 +60,381 @@ export default function PlannerReviewQueue() {
 
   const handleExecuteCreateL6 = () => {
     if (!selectedItemForAction || !newL6Code || !newL6Name) return;
-    createNewL6Activity(selectedItemForAction.id, newL6Code, newL6Name, newL6Discipline, "Area B");
+    createNewL6Activity(selectedItemForAction.id, newL6Code, newL6Name, newL6Discipline, "Unit 2 - Piperack 101");
     setSelectedItemForAction(null);
     setActionType(null);
   };
 
   return (
-    <div className="flex flex-col w-full gap-xl">
-      {/* Header & Stats Strip */}
-      <div className="flex flex-col xl:flex-row justify-between gap-xl p-lg bg-surface-container-lowest border border-outline-variant shadow-sm">
-        <div className="flex flex-col justify-center max-w-2xl">
-          <div className="flex items-center gap-sm">
-            <span className="material-symbols-outlined text-primary text-3xl">assignment_turned_in</span>
-            <h1 className="font-h1 text-2xl md:text-3xl text-on-surface font-bold tracking-tight">
-              Planner Review Queue
-            </h1>
+    <div className="flex flex-col w-full gap-xl pb-20">
+      {/* Header & Safe AI Callout */}
+      <div className="flex flex-col gap-xs pb-xs border-b border-surface-variant">
+        <div className="flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-3xl">assignment_turned_in</span>
+          <h1 className="font-h1 text-2xl md:text-3xl text-on-surface font-bold tracking-tight">
+            Planner Review Queue (Human-in-the-Loop)
+          </h1>
+        </div>
+        <p className="font-body-md text-xs md:text-sm text-on-surface-variant max-w-3xl">
+          Review, disambiguate, or create new L6 schedule activities for field entries below the auto-commit confidence threshold (85%).
+        </p>
+      </div>
+
+      {/* Safe AI Principle Callout Banner */}
+      <div className="p-md bg-[#FFF8E1] border-l-4 border-[#F57F17] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-md">
+        <div className="flex items-start gap-3">
+          <span className="material-symbols-outlined text-[#F57F17] text-[24px] shrink-0 mt-0.5">verified_user</span>
+          <div>
+            <h3 className="font-h3 text-sm font-bold text-[#F57F17] uppercase tracking-wide">
+              Safe AI Engineering Principle: Human Oversight Mandatory
+            </h3>
+            <p className="font-body-sm text-xs text-on-surface mt-0.5 max-w-3xl">
+              We never assume AI extraction is infallible. High-confidence items (&gt;85%) are processed automatically; medium-confidence (50-84%) and unmatched (&lt;50%) items require planner validation before touching the Primavera master schedule.
+            </p>
           </div>
-          <p className="font-body-md text-xs md:text-sm text-on-surface-variant mt-1">
-            Review and validate AI-suggested schedule mappings from daily progress reports and site diaries. Accurate mapping ensures micro-activities remain synchronized with field reality.
-          </p>
         </div>
 
-        <div className="flex flex-wrap gap-md items-center">
-          <div className="flex flex-col bg-surface p-3 shadow-sm min-w-[140px] border border-outline-variant">
-            <span className="font-label-caps text-[10px] text-on-surface-variant mb-xs font-bold uppercase">To Review</span>
-            <div className="flex items-end gap-sm">
-              <span className="font-mono-data text-2xl font-bold text-on-surface leading-none">{reviewQueue.length}</span>
-              <span className="font-mono-data text-[10px] text-error font-bold mb-0.5">Active</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col bg-surface p-3 shadow-sm min-w-[140px] border border-outline-variant">
-            <span className="font-label-caps text-[10px] text-on-surface-variant mb-xs font-bold uppercase">Auto-Matched</span>
-            <div className="flex items-end gap-sm">
-              <span className="font-mono-data text-2xl font-bold text-[#2E7D32] leading-none">82</span>
-              <span className="font-mono-data text-[10px] text-on-surface-variant mb-0.5">Today</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col bg-surface p-3 shadow-sm min-w-[140px] border border-outline-variant">
-            <span className="font-label-caps text-[10px] text-on-surface-variant mb-xs font-bold uppercase">Average Confidence</span>
-            <div className="flex items-end gap-sm">
-              <span className="font-mono-data text-2xl font-bold text-primary leading-none">86%</span>
-            </div>
-          </div>
-
+        <div className="flex items-center gap-xs shrink-0 font-mono-data text-xs">
+          <span className="bg-white px-2 py-1 border border-[#FFE082] text-on-surface font-bold">
+            {reviewQueue.length} Pending Actions
+          </span>
           {reviewQueue.length > 0 && (
             <button
               onClick={batchApproveAllReviews}
-              className="bg-primary-container text-on-primary-fixed px-md py-3 font-label-caps text-xs font-bold hover:bg-primary-fixed transition-colors shadow-sm flex items-center gap-1"
+              className="bg-[#F57F17] text-white px-3 py-1 font-label-caps text-xs font-bold hover:bg-[#E65100] transition-colors shadow-sm"
             >
-              <span className="material-symbols-outlined text-[16px]">done_all</span>
-              BATCH APPROVE ALL
+              APPROVE ALL
             </button>
           )}
         </div>
       </div>
 
-      {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between p-md bg-surface-container border border-outline-variant gap-md">
-        <div className="flex flex-wrap gap-xs w-full sm:w-auto">
+      {/* 3 Case Demonstrator Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-md font-mono-data text-xs">
+        <div className="p-3 bg-[#E8F5E9] border border-[#A5D6A7] flex flex-col gap-1">
+          <span className="font-label-caps text-[10px] text-[#2E7D32] font-bold uppercase">Case 1: High Confidence (&gt;85%)</span>
+          <span className="font-bold text-on-surface">"24 inch XX spool erection completed"</span>
+          <span className="text-[#2E7D32] font-bold">→ PIP-101 (96% Conf) • Auto-Accepted</span>
+        </div>
+
+        <div className="p-3 bg-[#FFF8E1] border border-[#FFE082] flex flex-col gap-1">
+          <span className="font-label-caps text-[10px] text-[#F57F17] font-bold uppercase">Case 2: Medium Confidence (50-84%)</span>
+          <span className="font-bold text-on-surface">"Pipe erection completed in Unit 2"</span>
+          <span className="text-[#F57F17] font-bold">→ PIP-101 (61% Conf) • Review Required</span>
+        </div>
+
+        <div className="p-3 bg-error-container/30 border border-error/30 flex flex-col gap-1">
+          <span className="font-label-caps text-[10px] text-error font-bold uppercase">Case 3: Unmatched / Scope Gap (&lt;50%)</span>
+          <span className="font-bold text-on-surface">"Temporary pipe support completed"</span>
+          <span className="text-error font-bold">→ Unmatched Activity • Create L6 Option</span>
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between p-md bg-surface border border-outline-variant gap-md">
+        <div className="flex flex-wrap items-center gap-xs">
           <button
             onClick={() => setActiveFilter('all')}
-            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-colors ${
+            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-all ${
               activeFilter === 'all'
                 ? 'bg-inverse-surface text-white'
-                : 'bg-surface text-on-surface hover:bg-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-variant'
             }`}
           >
-            All Items ({reviewQueue.length})
+            All Queue Items ({reviewQueue.length})
           </button>
+
           <button
             onClick={() => setActiveFilter('needs-review')}
-            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-colors flex items-center gap-1 ${
+            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-all flex items-center gap-1 ${
               activeFilter === 'needs-review'
                 ? 'bg-inverse-surface text-white'
-                : 'bg-surface text-on-surface hover:bg-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-variant'
             }`}
           >
-            Needs Review
-            <span className="bg-primary-container text-on-primary-fixed px-1.5 py-0.2 text-[10px]">
+            Medium Confidence (Review)
+            <span className="bg-[#F57F17] text-white px-1.5 py-0.2 text-[10px] font-mono-data">
               {reviewQueue.filter((r) => r.status === 'NEEDS_REVIEW').length}
             </span>
           </button>
+
           <button
             onClick={() => setActiveFilter('unmatched')}
-            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-colors flex items-center gap-1 ${
+            className={`font-label-caps text-xs px-3 py-1.5 font-bold transition-all flex items-center gap-1 ${
               activeFilter === 'unmatched'
                 ? 'bg-inverse-surface text-white'
-                : 'bg-surface text-on-surface hover:bg-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-variant'
             }`}
           >
-            Unmatched
-            <span className="bg-error text-white px-1.5 py-0.2 text-[10px]">
+            Unmatched / Scope Gaps
+            <span className="bg-error text-white px-1.5 py-0.2 text-[10px] font-mono-data">
               {reviewQueue.filter((r) => r.status === 'UNMATCHED').length}
             </span>
           </button>
         </div>
 
-        <div className="flex items-center gap-sm">
-          <span className="font-label-caps text-xs text-on-surface-variant font-bold">Discipline:</span>
+        <div className="flex items-center gap-2 text-xs font-mono-data">
+          <span className="text-tertiary">Discipline Filter:</span>
           <select
             value={selectedDiscipline}
             onChange={(e) => setSelectedDiscipline(e.target.value)}
-            className="bg-surface border border-outline-variant p-1 font-body-sm text-xs focus:outline-none"
+            className="bg-surface-container-low border border-outline-variant p-1 font-body-sm text-xs font-bold"
           >
             <option value="all">All Disciplines</option>
             <option value="piping">Piping</option>
-            <option value="civil">Civil</option>
             <option value="electrical">Electrical</option>
-            <option value="mechanical">Mechanical</option>
+            <option value="civil">Civil</option>
           </select>
         </div>
       </div>
 
-      {/* Review Table */}
-      <div className="bg-surface shadow-sm border border-outline-variant overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[1000px]">
-          <thead>
-            <tr className="bg-surface-container-high border-b border-surface-variant font-label-caps text-[11px] text-on-surface-variant uppercase">
-              <th className="p-3">Date</th>
-              <th className="p-3">Activity Reported (Site Terms)</th>
-              <th className="p-3">Discipline</th>
-              <th className="p-3">Suggested WBS Node</th>
-              <th className="p-3">Confidence</th>
-              <th className="p-3">Source</th>
-              <th className="p-3">Status</th>
-              <th className="p-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-surface-variant font-body-sm text-xs">
-            {filteredQueue.length > 0 ? (
-              filteredQueue.map((item) => (
-                <tr key={item.id} className="hover:bg-surface-container-low transition-colors">
-                  <td className="p-3 font-mono-data text-on-surface font-semibold">{item.reportedDate}</td>
-                  <td className="p-3 max-w-xs">
-                    <span className="font-bold text-on-surface block truncate" title={item.rawText}>
-                      "{item.rawText}"
-                    </span>
-                    <span className="text-tertiary text-[11px] block mt-0.5">{item.reason}</span>
-                  </td>
-                  <td className="p-3 font-medium text-on-surface-variant">{item.discipline}</td>
-                  <td className="p-3 font-mono-data text-on-surface">
-                    {item.suggestedId ? (
-                      <div>
-                        <span className="font-bold bg-surface-variant px-1.5 py-0.5 mr-1">{item.suggestedId}</span>
-                        <span className="text-xs font-body-sm">{item.suggestedName}</span>
+      {/* Review Queue Cards */}
+      <div className="flex flex-col gap-lg">
+        {filteredQueue.length === 0 ? (
+          <div className="p-xl bg-surface border border-outline-variant text-center flex flex-col items-center justify-center gap-sm">
+            <span className="material-symbols-outlined text-4xl text-[#2E7D32]">check_circle</span>
+            <h3 className="font-h3 text-lg font-bold text-on-surface">Review Queue is Clear!</h3>
+            <p className="font-body-md text-xs text-on-surface-variant">
+              All field updates have been validated and committed into the Primavera master schedule.
+            </p>
+          </div>
+        ) : (
+          filteredQueue.map((item) => (
+            <div
+              key={item.id}
+              className={`p-lg bg-surface border-2 shadow-sm flex flex-col gap-md transition-all ${
+                item.status === 'UNMATCHED'
+                  ? 'border-error/60 bg-error-container/10'
+                  : 'border-[#FFE082] bg-white'
+              }`}
+            >
+              {/* Card Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm pb-xs border-b border-surface-variant">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-data text-xs font-bold bg-surface-container px-2 py-0.5 border border-outline-variant">
+                    {item.id}
+                  </span>
+                  <span className="font-label-caps text-xs text-tertiary font-bold uppercase">
+                    Discipline: {item.discipline} • Reported: {item.reportedDate}
+                  </span>
+                  <span className={`font-mono-data text-[11px] font-bold px-2 py-0.5 ${
+                    item.status === 'UNMATCHED'
+                      ? 'bg-error text-white'
+                      : 'bg-[#FFF8E1] text-[#F57F17] border border-[#FFE082]'
+                  }`}>
+                    {item.status === 'UNMATCHED' ? 'UNMATCHED ACTIVITY' : 'REQUIRES PLANNER REVIEW'}
+                  </span>
+                </div>
+
+                <span className="font-mono-data text-xs font-bold text-tertiary">
+                  Source: {item.sourceFile || item.source}
+                </span>
+              </div>
+
+              {/* Raw Statement & Issue Description */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-md">
+                {/* Raw Input Box */}
+                <div className="lg:col-span-6 p-md bg-surface-container-low border border-outline-variant/40 flex flex-col gap-1">
+                  <span className="font-label-caps text-[10px] text-tertiary uppercase font-bold">
+                    Detected Site Statement (Raw Input)
+                  </span>
+                  <p className="font-body-md text-sm text-on-surface font-bold italic">
+                    "{item.rawText}"
+                  </p>
+                  <span className="font-mono-data text-[11px] text-error font-semibold mt-1">
+                    Issue: {item.reason}
+                  </span>
+                </div>
+
+                {/* Candidate Matches Ranking Box */}
+                <div className="lg:col-span-6 p-md bg-surface-container-low border border-outline-variant/40 flex flex-col gap-2">
+                  <span className="font-label-caps text-[10px] text-tertiary uppercase font-bold flex items-center justify-between">
+                    <span>Potential Schedule Matches (Evaluated)</span>
+                    <span className="text-primary font-bold">TOP CONFIDENCE: {item.confidence}%</span>
+                  </span>
+
+                  <div className="flex flex-col gap-1.5">
+                    {item.candidates?.map((cand) => (
+                      <div
+                        key={cand.id || cand.code}
+                        className="p-2 bg-surface border border-outline-variant/30 text-xs flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <span className="font-mono-data font-bold text-primary">{cand.code || cand.id}</span>
+                          <span className="font-body-sm font-medium truncate">{cand.name}</span>
+                        </div>
+                        <span className={`font-mono-data font-bold px-1.5 py-0.2 ${
+                          cand.confidence >= 60 ? 'bg-[#FFF8E1] text-[#F57F17]' : 'bg-surface-container text-tertiary'
+                        }`}>
+                          {cand.confidence}%
+                        </span>
                       </div>
-                    ) : (
-                      <span className="text-error font-bold italic">Unmapped / New</span>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    <div className="flex items-center gap-xs">
-                      <span className="font-mono-data font-bold text-xs w-8">{item.confidence}%</span>
-                      <div className="w-14 h-2 bg-surface-variant relative overflow-hidden">
-                        <div
-                          className={`h-full ${
-                            item.confidence >= 85
-                              ? 'bg-primary'
-                              : item.confidence >= 50
-                              ? 'bg-primary-container border border-primary'
-                              : 'bg-error'
-                          }`}
-                          style={{ width: `${item.confidence}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="p-3 text-tertiary font-mono-data text-[11px]">{item.source}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-0.5 font-label-caps text-[10px] font-bold ${
-                        item.status === 'NEEDS_REVIEW'
-                          ? 'bg-primary-container text-on-primary-fixed'
-                          : 'bg-error text-white'
-                      }`}
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons Row */}
+              <div className="flex flex-wrap items-center justify-between gap-md pt-xs border-t border-surface-variant">
+                <span className="font-mono-data text-[11px] text-tertiary">
+                  Clicking an action creates an auditable planner governance record.
+                </span>
+
+                <div className="flex flex-wrap items-center gap-xs">
+                  {/* Option 1: Direct Match button */}
+                  {item.suggestedId && (
+                    <button
+                      onClick={() => acceptReviewItem(item.id)}
+                      className="bg-primary text-on-primary font-label-caps text-xs px-md py-2 font-bold hover:bg-black transition-colors flex items-center gap-1 shadow-sm"
                     >
-                      {item.status}
-                    </span>
-                  </td>
-                  <td className="p-3 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      {item.suggestedId && (
-                        <button
-                          onClick={() => acceptReviewItem(item.id)}
-                          className="bg-primary-container text-on-primary-fixed p-1.5 hover:bg-primary-fixed transition-colors font-bold text-xs shadow-sm"
-                          title="Accept and link to suggested WBS node"
-                        >
-                          <span className="material-symbols-outlined text-[16px] block">check</span>
-                        </button>
-                      )}
-                      <button
-                        onClick={() => openRemapModal(item)}
-                        className="bg-surface border border-outline-variant text-on-surface p-1.5 hover:bg-surface-variant transition-colors text-xs"
-                        title="Remap to different WBS node"
-                      >
-                        <span className="material-symbols-outlined text-[16px] block">shuffle</span>
-                      </button>
-                      <button
-                        onClick={() => openCreateL6Modal(item)}
-                        className="bg-surface border border-outline-variant text-on-surface p-1.5 hover:bg-surface-variant transition-colors text-xs"
-                        title="Create new L6 micro-activity in schedule"
-                      >
-                        <span className="material-symbols-outlined text-[16px] block">add_box</span>
-                      </button>
-                      <button
-                        onClick={() => rejectReviewItem(item.id)}
-                        className="bg-surface border border-outline-variant text-error p-1.5 hover:bg-error-container transition-colors text-xs"
-                        title="Reject report entry"
-                      >
-                        <span className="material-symbols-outlined text-[16px] block">close</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={8} className="p-lg text-center font-mono-data text-tertiary">
-                  All review queue items resolved. Master schedule synchronized!
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                      <span className="material-symbols-outlined text-[16px]">check</span>
+                      <span>Match to {item.suggestedId}</span>
+                    </button>
+                  )}
+
+                  {/* Option 2: Search Schedule */}
+                  <button
+                    onClick={() => openSearchModal(item)}
+                    className="bg-surface border border-outline-variant font-label-caps text-xs px-md py-2 font-bold text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">search</span>
+                    <span>Search Schedule</span>
+                  </button>
+
+                  {/* Option 3: Create New Activity (For Case 3) */}
+                  <button
+                    onClick={() => openCreateL6Modal(item)}
+                    className="bg-primary-container text-on-primary-fixed font-label-caps text-xs px-md py-2 font-bold hover:bg-primary-fixed transition-colors flex items-center gap-1 shadow-sm"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add_box</span>
+                    <span>Create New Activity (L6)</span>
+                  </button>
+
+                  {/* Option 4: Reject */}
+                  <button
+                    onClick={() => rejectReviewItem(item.id)}
+                    className="bg-surface-container border border-outline-variant font-label-caps text-xs px-md py-2 font-bold text-error hover:bg-error-container/40 transition-colors flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <span>Reject</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
-      {/* Remap Modal */}
-      {actionType === 'remap' && selectedItemForAction && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-md animate-fade-in">
-          <div className="bg-surface p-lg border-2 border-primary max-w-lg w-full shadow-2xl flex flex-col gap-md">
-            <div className="flex justify-between items-center pb-sm border-b border-surface-variant">
-              <h3 className="font-h3 text-lg font-bold text-on-surface">Remap Field Report to WBS Node</h3>
-              <button onClick={() => setActionType(null)} className="text-secondary hover:text-on-surface">
+      {/* Modal: Remap / Search Modal */}
+      {actionType === 'search' && selectedItemForAction && (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-surface border-2 border-outline-variant max-w-xl w-full p-lg shadow-2xl flex flex-col gap-md">
+            <div className="flex items-center justify-between pb-xs border-b border-surface-variant">
+              <h3 className="font-h3 text-base font-bold text-on-surface">
+                Search Master Schedule for Match
+              </h3>
+              <button onClick={() => setActionType(null)} className="text-secondary hover:text-black">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
 
-            <div className="p-3 bg-surface-container-low border border-outline-variant text-xs">
-              <span className="text-tertiary block font-label-caps uppercase font-bold">Field Report Statement:</span>
-              <p className="font-body-md text-sm text-on-surface italic mt-1 font-medium">
-                "{selectedItemForAction.rawText}"
-              </p>
-            </div>
+            <div className="flex flex-col gap-sm">
+              <span className="font-body-sm text-xs text-on-surface-variant">
+                Select target WBS activity from master schedule:
+              </span>
 
-            <div className="flex flex-col gap-xs">
-              <label className="font-label-caps text-xs text-on-surface font-bold">Select Master Schedule Activity:</label>
               <select
                 value={targetRemapId}
                 onChange={(e) => setTargetRemapId(e.target.value)}
-                className="p-2 bg-surface border border-outline-variant font-mono-data text-xs"
+                className="bg-surface-container-low border border-outline-variant p-2 font-mono-data text-xs font-bold"
               >
-                {activities.map((act) => (
-                  <option key={act.id} value={act.id}>
-                    {act.code} - {act.name} ({act.discipline} | {act.area})
+                {activities.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} — {a.name} ({a.discipline})
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="flex justify-end gap-sm mt-md">
+            <div className="flex justify-end gap-sm pt-xs border-t border-surface-variant">
               <button
                 onClick={() => setActionType(null)}
-                className="bg-surface border border-outline-variant px-md py-sm font-label-caps text-xs"
+                className="bg-surface border border-outline-variant px-md py-2 font-label-caps text-xs font-bold"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExecuteRemap}
-                className="bg-primary-container text-on-primary-fixed px-lg py-sm font-label-caps text-xs font-bold hover:bg-primary-fixed shadow-sm"
+                className="bg-primary text-on-primary px-lg py-2 font-label-caps text-xs font-bold hover:bg-black"
               >
-                Confirm Remap
+                Confirm Match to {targetRemapId}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Create New L6 Activity Modal */}
+      {/* Modal: Create New L6 Activity */}
       {actionType === 'create-l6' && selectedItemForAction && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-md animate-fade-in">
-          <div className="bg-surface p-lg border-2 border-primary max-w-lg w-full shadow-2xl flex flex-col gap-md">
-            <div className="flex justify-between items-center pb-sm border-b border-surface-variant">
-              <h3 className="font-h3 text-lg font-bold text-on-surface">Create New L6 Micro-Activity in Schedule</h3>
-              <button onClick={() => setActionType(null)} className="text-secondary hover:text-on-surface">
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-surface border-2 border-outline-variant max-w-lg w-full p-lg shadow-2xl flex flex-col gap-md">
+            <div className="flex items-center justify-between pb-xs border-b border-surface-variant">
+              <h3 className="font-h3 text-base font-bold text-on-surface">
+                Create New L6 Master Schedule Activity
+              </h3>
+              <button onClick={() => setActionType(null)} className="text-secondary hover:text-black">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
 
             <div className="flex flex-col gap-sm text-xs">
-              <div>
-                <label className="font-label-caps block text-tertiary mb-1 font-bold">Activity Code (L6 ID):</label>
+              <div className="flex flex-col gap-1">
+                <label className="font-label-caps font-bold">Activity Code (WBS L6):</label>
                 <input
                   type="text"
                   value={newL6Code}
                   onChange={(e) => setNewL6Code(e.target.value)}
-                  className="w-full p-2 bg-surface-container-lowest border border-outline-variant font-mono-data"
+                  className="bg-surface-container-low border border-outline-variant p-2 font-mono-data font-bold"
                 />
               </div>
-              <div>
-                <label className="font-label-caps block text-tertiary mb-1 font-bold">Activity Name / Scope:</label>
+
+              <div className="flex flex-col gap-1">
+                <label className="font-label-caps font-bold">Activity Description:</label>
                 <input
                   type="text"
                   value={newL6Name}
                   onChange={(e) => setNewL6Name(e.target.value)}
-                  className="w-full p-2 bg-surface-container-lowest border border-outline-variant font-body-sm font-medium"
+                  className="bg-surface-container-low border border-outline-variant p-2 font-body-sm font-medium"
                 />
               </div>
-              <div>
-                <label className="font-label-caps block text-tertiary mb-1 font-bold">Discipline:</label>
+
+              <div className="flex flex-col gap-1">
+                <label className="font-label-caps font-bold">Discipline:</label>
                 <select
                   value={newL6Discipline}
                   onChange={(e) => setNewL6Discipline(e.target.value)}
-                  className="w-full p-2 bg-surface-container-lowest border border-outline-variant font-body-sm"
+                  className="bg-surface-container-low border border-outline-variant p-2 font-body-sm"
                 >
                   <option value="Piping">Piping</option>
-                  <option value="Civil">Civil</option>
                   <option value="Electrical">Electrical</option>
+                  <option value="Civil">Civil</option>
                   <option value="Mechanical">Mechanical</option>
-                  <option value="Instrumentation">Instrumentation</option>
-                  <option value="HSE">HSE</option>
                 </select>
               </div>
             </div>
 
-            <div className="flex justify-end gap-sm mt-md">
+            <div className="flex justify-end gap-sm pt-xs border-t border-surface-variant">
               <button
                 onClick={() => setActionType(null)}
-                className="bg-surface border border-outline-variant px-md py-sm font-label-caps text-xs"
+                className="bg-surface border border-outline-variant px-md py-2 font-label-caps text-xs font-bold"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExecuteCreateL6}
-                className="bg-primary text-on-primary px-lg py-sm font-label-caps text-xs font-bold hover:bg-black shadow-sm"
+                className="bg-primary-container text-on-primary-fixed px-lg py-2 font-label-caps text-xs font-bold hover:bg-primary-fixed shadow-sm"
               >
-                Add Activity to WBS
+                Create & Commit L6 Activity
               </button>
             </div>
           </div>

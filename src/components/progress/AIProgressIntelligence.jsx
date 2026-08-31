@@ -2,237 +2,257 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function AIProgressIntelligence() {
-  const { activities, activeMatchingItem, acceptReviewItem, setActiveTab, showToast, triggerConfetti } = useApp();
+  const { activeMatchingItem, setActiveTab, showToast, triggerConfetti } = useApp();
 
-  const [activeTabSub, setActiveTabSub] = useState('dpr');
   const [isAccepted, setIsAccepted] = useState(false);
 
-  const handleAccept = () => {
+  const handleAcceptExtraction = () => {
     setIsAccepted(true);
-    showToast("AI Extraction accepted and synced with Master Schedule!");
+    showToast("Extracted execution events mapped to Primavera schedule nodes!");
     triggerConfetti();
   };
 
+  const rawReportText = activeMatchingItem?.rawText ||
+    `Unit 2 piping work update: 24 inch XX spool erection completed on 16 Aug. Welding started on 15 Aug. Some work was delayed because the crane was unavailable.`;
+
   return (
-    <div className="flex flex-col w-full gap-xl">
-      {/* Content Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-md pb-md border-b border-surface-variant">
+    <div className="flex flex-col w-full gap-xl pb-20">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-md pb-xs border-b border-surface-variant">
         <div>
-          <h1 className="font-h1 text-3xl md:text-4xl text-on-background font-bold tracking-tight">
-            Progress Intelligence <span className="text-tertiary font-normal">/ AI Extraction Studio</span>
-          </h1>
-          <p className="font-body-md text-sm text-on-surface-variant mt-xs">
-            Review and validate AI-parsed field data against original source documentation.
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-3xl">psychology</span>
+            <h1 className="font-h1 text-2xl md:text-3xl text-on-background font-bold tracking-tight">
+              AI Extraction Layer
+            </h1>
+          </div>
+          <p className="font-body-md text-xs md:text-sm text-on-surface-variant mt-0.5">
+            Turn heterogeneous, messy field updates into structured, activity-level execution events with dates, milestones, and delay root-cause attribution.
           </p>
         </div>
+
         <div className="flex items-center gap-sm">
-          <div className="flex flex-col items-end">
-            <span className="font-label-caps text-[10px] text-on-surface-variant uppercase font-bold">Record ID</span>
-            <span className="font-mono-data text-xs font-bold text-on-background">PRG-8472-X</span>
-          </div>
-          <div className="w-10 h-10 bg-surface-container-high flex items-center justify-center border border-outline-variant shadow-sm">
-            <span className="material-symbols-outlined text-on-surface">document_scanner</span>
-          </div>
+          <span className="font-mono-data text-xs bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] px-3 py-1 font-bold">
+            CONFIDENCE: 96% (HIGH)
+          </span>
         </div>
       </div>
 
-      {/* Main Split Screen */}
+      {/* Concept Transformation Banner */}
+      <div className="p-3 bg-surface-container border border-outline-variant flex items-center justify-between font-mono-data text-xs shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="text-tertiary font-bold uppercase">TRANSFORMATION:</span>
+          <span className="bg-white px-2 py-0.5 border border-outline-variant font-bold text-error">
+            UNSTRUCTURED SITE DATA
+          </span>
+          <span className="material-symbols-outlined text-primary text-[18px]">arrow_forward</span>
+          <span className="bg-primary-container px-2 py-0.5 border border-primary font-bold text-on-primary-fixed">
+            STRUCTURED EXECUTION EVENTS
+          </span>
+        </div>
+        <span className="hidden md:inline font-mono-data text-[11px] text-tertiary">
+          Model: Gemini 2.5 Multi-Discipline Construction NER
+        </span>
+      </div>
+
+      {/* Main Split Screen: Raw Input Left vs Structured Events Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg">
-        {/* Left: Original Field Report Source (5 cols) */}
+        {/* Left: Raw Field Report Input (5 cols) */}
         <div className="lg:col-span-5 flex flex-col gap-md">
           <div className="flex items-center justify-between">
-            <h3 className="font-h3 text-lg text-on-background flex items-center gap-sm font-bold">
-              <span className="material-symbols-outlined text-tertiary text-[20px]">description</span>
-              Original Source Document
+            <h3 className="font-h3 text-base text-on-background flex items-center gap-sm font-bold">
+              <span className="material-symbols-outlined text-secondary text-[20px]">description</span>
+              Raw Unstructured Site Input
             </h3>
-            <span className="bg-surface-container-high px-2 py-0.5 font-label-caps text-[10px] text-on-surface-variant font-bold">
-              Daily Progress Report (PDF)
+            <span className="bg-surface-container-high px-2 py-0.5 font-mono-data text-[10px] text-tertiary font-bold">
+              SOURCE: DPR PDF / VOICE
             </span>
           </div>
 
-          <div className="bg-surface-container-low shadow-sm p-lg flex flex-col border border-outline-variant/50 h-full">
-            <div className="flex items-center justify-between mb-md font-mono-data text-xs text-tertiary pb-xs border-b border-surface-variant">
-              <span>Submitted: 30 Aug 2026, 10:42 AM</span>
-              <span>By: Foreman J. Smith</span>
+          <div className="bg-surface shadow-sm p-lg flex flex-col border border-outline-variant h-full justify-between gap-md">
+            <div className="flex items-center justify-between font-mono-data text-xs text-tertiary pb-xs border-b border-surface-variant">
+              <span>Date: 16 Aug 2026</span>
+              <span>Discipline: Piping</span>
             </div>
 
             {/* Token-Highlighted Text */}
-            <div className="font-body-lg text-sm text-on-surface leading-relaxed p-md bg-white border border-outline-variant/30 font-medium">
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Discipline Token">
-                Piping
+            <div className="font-body-lg text-sm text-on-surface leading-relaxed p-md bg-surface-container-lowest border-l-4 border-l-primary border-t border-r border-b border-outline-variant font-medium">
+              "
+              <span className="bg-primary/20 text-on-surface px-1 py-0.5 border border-primary/40 font-semibold" title="Location Tag">
+                Unit 2
               </span>{" "}
-              team{" "}
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Event Type: Completed">
+              <span className="bg-primary-container/60 text-on-primary-fixed px-1 py-0.5 border border-primary/30 font-semibold" title="Discipline Token">
+                piping work update
+              </span>
+              :{" "}
+              <span className="bg-primary-container/60 text-on-primary-fixed px-1 py-0.5 border border-primary/30 font-bold" title="Activity Entity Tag 1">
+                24 inch XX spool erection
+              </span>{" "}
+              <span className="bg-[#E8F5E9] text-[#2E7D32] px-1 py-0.5 border border-[#A5D6A7] font-bold" title="Event 1: Completed">
                 completed
               </span>{" "}
-              erection of{" "}
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Activity Entity Tag">
-                24 inch Line XX
-              </span>{" "}
-              in{" "}
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Location Tag">
-                Area A
-              </span>{" "}
-              piperack. Work started on{" "}
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Actual Start Date">
-                27 Aug
-              </span>{" "}
-              and was completed{" "}
-              <span className="bg-primary-container/40 text-on-primary-container px-1 py-0.5 border border-primary/20 font-semibold" title="Actual Finish Date">
-                today
+              on{" "}
+              <span className="bg-primary-container/40 text-on-primary-fixed px-1 py-0.5 border border-primary/20 font-bold" title="Date 1">
+                16 Aug
               </span>
-              . Minor support work remains.
+              .{" "}
+              <span className="bg-primary-container/60 text-on-primary-fixed px-1 py-0.5 border border-primary/30 font-bold" title="Activity Entity Tag 2">
+                Welding
+              </span>{" "}
+              <span className="bg-primary-container/40 text-on-primary-fixed px-1 py-0.5 border border-primary/20 font-bold" title="Event 2: Started">
+                started
+              </span>{" "}
+              on{" "}
+              <span className="bg-primary-container/40 text-on-primary-fixed px-1 py-0.5 border border-primary/20 font-bold" title="Date 2">
+                15 Aug
+              </span>
+              . Some work was delayed because the{" "}
+              <span className="bg-error-container text-error px-1 py-0.5 border border-error/30 font-bold" title="Delay Cause">
+                crane was unavailable
+              </span>
+              ."
             </div>
 
-            {/* Source Photo Attachment Simulation */}
-            <div className="mt-auto pt-lg">
-              <span className="font-label-caps text-[11px] text-on-surface-variant block mb-xs font-bold uppercase">
-                Site Verification Attachment
-              </span>
-              <div className="p-3 bg-surface border border-outline-variant flex items-center gap-md">
-                <div className="w-12 h-12 bg-inverse-surface text-primary-container flex items-center justify-center font-mono-data font-bold text-xs">
-                  <span className="material-symbols-outlined text-[24px]">photo_camera</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-mono-data text-xs font-bold text-on-surface">
-                    IMG_Line24XX_AreaA_Erected.jpg
-                  </span>
-                  <span className="font-body-sm text-[11px] text-on-surface-variant">
-                    Geo-stamp: Piperack Bay 14 • 10:35 AM • Verified by Drone OCR
-                  </span>
-                </div>
-              </div>
+            {/* Token Legend */}
+            <div className="p-3 bg-surface-container-low border border-outline-variant/40 flex flex-wrap gap-2 text-[10px] font-mono-data">
+              <span className="font-bold text-tertiary uppercase">Detected Tokens:</span>
+              <span className="bg-primary-container/60 px-1.5 py-0.2 text-on-primary-fixed">Activity Name</span>
+              <span className="bg-[#E8F5E9] px-1.5 py-0.2 text-[#2E7D32]">Milestone Event</span>
+              <span className="bg-primary/20 px-1.5 py-0.2 text-on-surface">Location</span>
+              <span className="bg-error-container px-1.5 py-0.2 text-error">Delay Cause</span>
+            </div>
+
+            {/* Source Provenance Info */}
+            <div className="pt-2 border-t border-outline-variant/30 flex items-center justify-between text-xs font-mono-data text-tertiary">
+              <span>Submitted by: Foreman M. Rossi</span>
+              <span>16:30 PM • Unit 2</span>
             </div>
           </div>
         </div>
 
-        {/* Right: AI Extracted Structured Attributes & Reasoning (7 cols) */}
+        {/* Right: AI Extracted Structured Execution Events (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-md">
           <div className="flex items-center justify-between">
-            <h3 className="font-h3 text-lg text-on-background flex items-center gap-sm font-bold">
-              <span className="material-symbols-outlined text-primary text-[22px]">psychology</span>
-              Structured Extraction Card
+            <h3 className="font-h3 text-base text-on-background flex items-center gap-sm font-bold">
+              <span className="material-symbols-outlined text-primary text-[20px]">table_rows</span>
+              Extracted Structured Events
             </h3>
-            <div className="flex items-center gap-sm bg-surface-container-high px-3 py-1 shadow-sm border border-outline-variant">
-              <span className="font-label-caps text-xs text-on-surface font-bold">Confidence</span>
-              <span className="font-mono-data text-xs font-bold text-[#2E7D32]">95% (HIGH)</span>
-            </div>
+            <span className="font-mono-data text-xs text-primary font-bold">
+              2 EXECUTION EVENTS IDENTIFIED
+            </span>
           </div>
 
-          <div className="bg-surface-container shadow-sm p-lg border border-outline-variant/40">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-lg gap-y-md">
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Discipline</span>
-                <div className="font-mono-data text-xs text-on-surface bg-surface-container-lowest px-md py-sm shadow-sm font-bold">
+          <div className="bg-surface shadow-sm p-lg border border-outline-variant flex flex-col gap-md">
+            {/* Discipline Header Card */}
+            <div className="p-3 bg-surface-container-lowest border border-outline-variant flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="font-label-caps text-xs text-tertiary font-bold uppercase">Discipline:</span>
+                <span className="font-mono-data text-sm font-bold text-on-surface bg-surface-container px-2 py-0.5">
                   Piping
-                </div>
+                </span>
               </div>
-
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Activity Description</span>
-                <div className="font-mono-data text-xs text-on-surface bg-surface-container-lowest px-md py-sm shadow-sm font-bold">
-                  24 inch Line XX erection
-                </div>
+              <div className="flex items-center gap-2">
+                <span className="font-label-caps text-xs text-tertiary font-bold uppercase">Location:</span>
+                <span className="font-mono-data text-xs text-on-surface font-semibold">
+                  Unit 2 - Piperack 101
+                </span>
               </div>
+            </div>
 
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Location</span>
-                <div className="font-mono-data text-xs text-on-surface bg-surface-container-lowest px-md py-sm shadow-sm">
-                  Area A - Piperack 101
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Event Type</span>
-                <div className="font-mono-data text-xs text-[#2E7D32] bg-surface-container-lowest px-md py-sm shadow-sm font-bold">
-                  Completed
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Actual Start Date</span>
-                <div className="font-mono-data text-xs text-on-surface bg-surface-container-lowest px-md py-sm shadow-sm font-bold">
-                  27 Aug 2026
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Actual Finish Date</span>
-                <div className="font-mono-data text-xs text-primary bg-surface-container-lowest px-md py-sm shadow-sm font-bold flex items-center justify-between">
-                  30 Aug 2026
-                  <span className="material-symbols-outlined text-[16px] text-primary" title="Inferred from 'today'">
-                    auto_fix
+            {/* Extracted Activity 1 Card */}
+            <div className="p-md bg-surface-container border-l-4 border-l-[#2E7D32] border-t border-r border-b border-outline-variant/40 flex flex-col gap-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 bg-[#2E7D32] text-white rounded-full flex items-center justify-center text-xs font-bold">
+                    1
                   </span>
+                  <h4 className="font-h3 text-sm font-bold text-on-surface">
+                    Activity 1: 24" XX Spool Erection
+                  </h4>
                 </div>
+                <span className="bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] font-mono-data text-xs px-2 py-0.5 font-bold">
+                  Event: Completed
+                </span>
               </div>
 
-              {/* Progress Bar */}
-              <div className="flex flex-col gap-xs md:col-span-2 mt-xs">
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-bold uppercase">Progress Assessed</span>
-                <div className="bg-surface-container-lowest shadow-sm flex items-center p-2 gap-md border border-outline-variant/30">
-                  <div className="w-full h-3 bg-surface-container-high relative overflow-hidden">
-                    <div className="absolute top-0 left-0 h-full bg-primary" style={{ width: '100%' }}></div>
-                  </div>
-                  <span className="font-mono-data text-xs text-on-surface font-bold pr-sm">100%</span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-sm text-xs font-mono-data pt-1">
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Actual Finish Date</span>
+                  <span className="font-bold text-on-surface">16 Aug 2026</span>
+                </div>
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Progress</span>
+                  <span className="font-bold text-[#2E7D32]">100%</span>
+                </div>
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Semantic Target</span>
+                  <span className="font-bold text-primary">PIP-101 (96% Conf)</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Logic & Reasoning Breakdown Section */}
-          <div className="bg-surface shadow-sm p-lg flex flex-col gap-sm border border-outline-variant/40">
-            <h4 className="font-label-caps text-xs text-on-surface font-bold uppercase">
-              NLP Extraction Reasoning Chain
-            </h4>
-            <ul className="flex flex-col gap-2">
-              <li className="flex items-start gap-sm">
-                <span className="material-symbols-outlined text-[18px] text-[#2E7D32]">check_circle</span>
-                <p className="font-body-sm text-xs text-on-surface-variant">
-                  Discipline mapped to <strong className="text-on-surface">Piping</strong> via EPC engineering structural taxonomy.
-                </p>
-              </li>
-              <li className="flex items-start gap-sm">
-                <span className="material-symbols-outlined text-[18px] text-[#2E7D32]">check_circle</span>
-                <p className="font-body-sm text-xs text-on-surface-variant">
-                  Finish date inferred from temporal marker "<strong className="text-on-surface">today</strong>" cross-referenced with report submission timestamp (30 Aug 2026).
-                </p>
-              </li>
-              <li className="flex items-start gap-sm">
-                <span className="material-symbols-outlined text-[18px] text-[#2E7D32]">check_circle</span>
-                <p className="font-body-sm text-xs text-on-surface-variant">
-                  Activity progress set to <strong className="text-on-surface">100%</strong> based on event keyword "<strong className="text-on-surface">completed</strong>".
-                </p>
-              </li>
-              <li className="flex items-start gap-sm">
-                <span className="material-symbols-outlined text-[18px] text-[#2E7D32]">check_circle</span>
-                <p className="font-body-sm text-xs text-on-surface-variant">
-                  Auto-linked to WBS Node <strong className="text-primary font-mono-data">PIP-1045 (Erect Line 24"-XX)</strong> with 95% confidence.
-                </p>
-              </li>
-            </ul>
-          </div>
+            {/* Extracted Activity 2 Card */}
+            <div className="p-md bg-surface-container border-l-4 border-l-primary border-t border-r border-b border-outline-variant/40 flex flex-col gap-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">
+                    2
+                  </span>
+                  <h4 className="font-h3 text-sm font-bold text-on-surface">
+                    Activity 2: 24" XX Welding
+                  </h4>
+                </div>
+                <span className="bg-primary-container/30 text-on-primary-fixed border border-primary/30 font-mono-data text-xs px-2 py-0.5 font-bold">
+                  Event: Started
+                </span>
+              </div>
 
-          {/* Action Bar */}
-          <div className="w-full bg-surface-container p-md shadow-sm flex flex-col sm:flex-row items-center justify-between gap-md border border-outline-variant">
-            <div className="font-body-sm text-xs text-on-surface-variant flex items-center gap-xs">
-              <span className="material-symbols-outlined text-[16px] text-tertiary">history</span>
-              Extracted by Gemini 2.5 NLP Pipeline
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-sm text-xs font-mono-data pt-1">
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Actual Start Date</span>
+                  <span className="font-bold text-on-surface">15 Aug 2026</span>
+                </div>
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Progress</span>
+                  <span className="font-bold text-primary">45% (In Progress)</span>
+                </div>
+                <div className="p-2 bg-surface border border-outline-variant/30">
+                  <span className="text-[10px] text-tertiary block font-label-caps uppercase">Semantic Target</span>
+                  <span className="font-bold text-primary">PIP-102 (94% Conf)</span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-sm w-full sm:w-auto">
-              <button
-                onClick={() => setActiveTab('review-queue')}
-                className="font-label-caps text-xs text-on-surface bg-surface border border-outline-variant hover:bg-surface-variant px-md py-sm transition-colors shadow-sm"
-              >
-                Send to Review
-              </button>
-              <button
-                onClick={handleAccept}
-                disabled={isAccepted}
-                className="font-label-caps text-xs text-on-primary-fixed bg-primary-container hover:bg-primary-fixed px-lg py-sm transition-colors shadow-sm font-bold flex items-center gap-1 disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[16px]">done_all</span>
-                {isAccepted ? 'COMMITTED TO P6' : 'ACCEPT EXTRACTION'}
-              </button>
+
+            {/* Extracted Delay Cause Box */}
+            <div className="p-md bg-error-container/30 border-l-4 border-l-error border-t border-r border-b border-error/30 flex items-center justify-between">
+              <div>
+                <span className="font-label-caps text-[10px] text-error font-bold block uppercase">
+                  Detected Delay Cause / Root Driver
+                </span>
+                <span className="font-body-md text-sm font-bold text-on-error-container mt-0.5 block">
+                  Crane unavailable (Morning shift crane mobilization lag)
+                </span>
+              </div>
+              <span className="bg-error text-white font-mono-data text-xs font-bold px-2 py-1 shadow-sm">
+                +2 DAYS SLIP
+              </span>
+            </div>
+
+            {/* Next Steps Buttons */}
+            <div className="flex flex-wrap items-center justify-between gap-md pt-2 border-t border-outline-variant/40">
+              <span className="font-mono-data text-xs text-[#2E7D32] font-bold">
+                ✓ 2/2 activities ready for master schedule semantic mapping
+              </span>
+
+              <div className="flex items-center gap-sm">
+                <button
+                  onClick={() => setActiveTab('ai-activity-matching')}
+                  className="bg-primary-container text-on-primary-fixed font-label-caps text-xs px-lg py-2.5 font-bold hover:bg-primary-fixed transition-colors flex items-center gap-1 shadow-sm"
+                >
+                  <span>PROCEED TO SCHEDULE MAPPING</span>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

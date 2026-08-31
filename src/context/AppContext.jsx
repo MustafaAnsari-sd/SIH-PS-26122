@@ -21,85 +21,95 @@ export function AppProvider({ children }) {
   const [auditLog, setAuditLog] = useState(INITIAL_AUDIT_LOG);
   const [activeTab, setActiveTab] = useState('overview');
 
+  // Role Management: 'planner' (Lead Project Manager / Planner) vs 'supervisor' (Discipline Supervisor / Piping Head)
+  const [currentRole, setCurrentRole] = useState('planner');
+
+  // Interactive Presentation Demo Story Walkthrough Step (1 to 11)
+  const [activeDemoStep, setActiveDemoStep] = useState(1);
+
+  // Deep inspection modal for Actual Progress Record
+  const [selectedProgressRecord, setSelectedProgressRecord] = useState(null);
+
   // Ingestion Queue State
   const [ingestionQueue, setIngestionQueue] = useState([
     {
       id: "QUEUE-001",
-      fileName: "daily_progress_30_aug.pdf",
+      fileName: "piping_daily_report_16aug.pdf",
       fileType: "Daily Report",
-      size: "2.4 MB",
-      timestamp: "14:28:05",
-      duration: "1.2s",
-      status: "PROCESSED",
-      itemCount: 4,
-      icon: "picture_as_pdf"
-    },
-    {
-      id: "QUEUE-002",
-      fileName: "piping_progress.xlsx",
-      fileType: "Spreadsheet",
-      size: "856 KB",
-      timestamp: "14:25:12",
-      duration: "0.8s",
-      status: "PROCESSED",
-      itemCount: 4,
-      icon: "table_view"
-    },
-    {
-      id: "QUEUE-003",
-      fileName: "civil_site_diary_week34.pdf",
-      fileType: "Site Diary",
-      size: "4.1 MB",
-      timestamp: "14:31:45",
-      duration: "1.9s",
+      size: "1.8 MB",
+      timestamp: "16:30:12",
+      duration: "0.9s",
       status: "PROCESSED",
       itemCount: 2,
       icon: "picture_as_pdf"
     },
     {
+      id: "QUEUE-002",
+      fileName: "piping_isometrics_tracker.xlsx",
+      fileType: "Spreadsheet",
+      size: "640 KB",
+      timestamp: "15:45:00",
+      duration: "0.7s",
+      status: "PROCESSED",
+      itemCount: 3,
+      icon: "table_view"
+    },
+    {
+      id: "QUEUE-003",
+      fileName: "civil_site_diary_aug.pdf",
+      fileType: "Site Diary",
+      size: "3.2 MB",
+      timestamp: "11:30:15",
+      duration: "1.4s",
+      status: "PROCESSED",
+      itemCount: 3,
+      icon: "picture_as_pdf"
+    },
+    {
       id: "QUEUE-004",
-      fileName: "baseline_schedule_revB.csv",
+      fileName: "baseline_schedule_rev4.xer",
       fileType: "Schedule Baseline",
-      size: "12 MB",
-      timestamp: "10:15:00",
-      duration: "3.4s",
+      size: "14 MB",
+      timestamp: "08:00:00",
+      duration: "3.2s",
       status: "IMPORTED",
-      itemCount: 1228,
+      itemCount: 1248,
       icon: "event"
     }
   ]);
 
-  // Active matching state for drilldown
+  // Active matching item for drilldown and semantic visualizer
   const [activeMatchingItem, setActiveMatchingItem] = useState({
-    inputReportCode: "FR-20240524-A",
-    rawText: '24 inch Line XX erection completed in Area A',
+    inputReportCode: "DPR-20260816-PIP",
+    rawText: 'Unit 2 piping work update: 24 inch XX spool erection completed on 16 Aug. Welding started on 15 Aug. Some work was delayed because the crane was unavailable.',
     discipline: "Piping",
-    area: "Area A",
+    area: "Unit 2 - Piperack 101",
     extractedData: {
-      actualStart: "2026-08-27",
-      actualFinish: "2026-08-30",
-      progress: 100
+      actualStart: "2026-08-12",
+      actualFinish: "2026-08-16",
+      progress: 100,
+      delayReason: "Crane unavailable during morning shift"
     },
-    primaryMatch: INITIAL_SCHEDULE_ACTIVITIES.find((a) => a.id === "PIP-1045") || INITIAL_SCHEDULE_ACTIVITIES[0],
-    confidence: 95,
-    matchReason: "Matched using activity terminology, discipline, location and semantic similarity to historical piping reports.",
+    primaryMatch: INITIAL_SCHEDULE_ACTIVITIES.find((a) => a.id === "PIP-101") || INITIAL_SCHEDULE_ACTIVITIES[0],
+    confidence: 96,
+    matchReason: "Semantic matching engine identified '24 inch XX spool erection' as master schedule activity PIP-101 (Erect Line 24\"-XX). Terminology normalized across field slang and formal WBS hierarchy.",
     alternatives: [
-      { id: "PIP-1046", name: "Erect Line 24\"-XY", confidence: 61 },
-      { id: "PIP-1039", name: "Install Pipe Supports", confidence: 48 },
-      { id: "PIP-1048", name: "Hydrotest Line 24\"-XX", confidence: 32 }
+      { id: "PIP-101", code: "PIP-101", name: "Erect Line 24\"-XX", confidence: 96, area: "Unit 2 - Piperack 101" },
+      { id: "PIP-104", code: "PIP-104", name: "Erect Line 30\"-YY (Main Flare Header)", confidence: 58, area: "Unit 2 - Flare Corridor" },
+      { id: "PIP-102", code: "PIP-102", name: "Weld Line 24\"-XX (Field Welds)", confidence: 43, area: "Unit 2 - Piperack 101" }
     ]
   });
 
   // Selected audit trail detail
-  const [selectedAuditId, setSelectedAuditId] = useState(INITIAL_AUDIT_LOG[0]?.id || "AUD-901");
+  const [selectedAuditId, setSelectedAuditId] = useState(INITIAL_AUDIT_LOG[0]?.id || "AUD-101");
 
   // Time Agent Messages
   const [timeAgentMessages, setTimeAgentMessages] = useState([
     {
       id: "msg-1",
       sender: "agent",
-      text: "Hello Dave! I am your SiteSync Time Agent. Speak or type your site progress updates naturally across any discipline. I will extract start/end dates, milestones, and sync them with your master schedule.",
-      timestamp: "10:00 AM"
+      text: "Hello Marco! I am your SiteSync Time Agent. Speak or type execution progress updates naturally. I convert unstructured site notes into structured schedule events and sync them with your master Primavera schedule.",
+      timestamp: "16:25"
     }
   ]);
 
@@ -111,7 +121,7 @@ export function AppProvider({ children }) {
     setTimeout(() => setToast(null), 4000);
   };
 
-  // Trigger celebration confetti on big milestones / approvals
+  // Celebration confetti trigger
   const triggerConfetti = () => {
     confetti({
       particleCount: 60,
@@ -126,20 +136,20 @@ export function AppProvider({ children }) {
     const item = reviewQueue.find((r) => r.id === reviewId);
     if (!item) return;
 
-    // Update target activity in schedule
     if (item.suggestedId) {
       setActivities((prev) =>
         prev.map((act) => {
-          if (act.id === item.suggestedId) {
+          if (act.id === item.suggestedId || act.code === item.suggestedId) {
             const isFinished = item.extractedData.progress === 100;
             return {
               ...act,
-              actualStart: item.extractedData.actualStart || act.actualStart || "2026-08-28",
-              actualFinish: isFinished ? item.extractedData.actualFinish || "2026-08-30" : act.actualFinish,
+              actualStart: item.extractedData.actualStart || act.actualStart || "2026-08-12",
+              actualFinish: isFinished ? item.extractedData.actualFinish || "2026-08-16" : act.actualFinish,
               status: isFinished ? "COMPLETED" : "IN_PROGRESS",
               progress: item.extractedData.progress || 100,
               confidence: 98,
-              auditVerifiedBy: "Planner Verified"
+              plannerApproval: "Approved & Verified by Planner",
+              auditVerifiedBy: "J. Doe (Lead Planner)"
             };
           }
           return act;
@@ -149,27 +159,24 @@ export function AppProvider({ children }) {
 
     // Add to Audit Log
     const newAudit = {
-      id: `AUD-${Math.floor(1000 + Math.random() * 9000)}`,
-      timestamp: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ", " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      activityId: item.suggestedId || "NEW-ACT",
+      id: `AUD-${Math.floor(100 + Math.random() * 900)}`,
+      timestamp: "2026-08-16 " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      activityId: item.suggestedId || "PIP-101",
       activityName: item.suggestedName,
       discipline: item.discipline,
       sourceDoc: item.sourceFile,
       rawStatement: item.rawText,
-      extractedLogic: `Actual: ${item.extractedData.actualStart || 'N/A'} to ${item.extractedData.actualFinish || 'In Prog'} | ${item.extractedData.progress}%`,
-      matchedNode: `${item.suggestedId || 'Manual'} (${item.suggestedName})`,
+      extractedLogic: `Actual: ${item.extractedData.actualStart || '2026-08-12'} to ${item.extractedData.actualFinish || '2026-08-16'} | ${item.extractedData.progress}%`,
+      matchedNode: `${item.suggestedId || 'PIP-101'} (${item.suggestedName})`,
       confidence: 100,
-      finalAction: "Approved & Committed by Planner",
+      finalAction: "Approved & Committed by Planner (Safe Human-in-the-Loop)",
       status: "VERIFIED",
       verifiedBy: "J. Doe (Lead Planner)"
     };
 
     setAuditLog((prev) => [newAudit, ...prev]);
-
-    // Remove from Review Queue
     setReviewQueue((prev) => prev.filter((r) => r.id !== reviewId));
 
-    // Update Project KPIs
     setProjectInfo((prev) => ({
       ...prev,
       awaitingReviewActivities: Math.max(0, prev.awaitingReviewActivities - 1),
@@ -183,20 +190,21 @@ export function AppProvider({ children }) {
   // Remap review item to a specific WBS activity
   const remapReviewItem = (reviewId, newActivityId) => {
     const item = reviewQueue.find((r) => r.id === reviewId);
-    const targetAct = activities.find((a) => a.id === newActivityId);
+    const targetAct = activities.find((a) => a.id === newActivityId || a.code === newActivityId);
     if (!item || !targetAct) return;
 
     setActivities((prev) =>
       prev.map((act) => {
-        if (act.id === newActivityId) {
+        if (act.id === targetAct.id) {
           return {
             ...act,
-            actualStart: item.extractedData.actualStart || act.actualStart || "2026-08-28",
-            actualFinish: item.extractedData.actualFinish || act.actualFinish || "2026-08-30",
+            actualStart: item.extractedData.actualStart || act.actualStart || "2026-08-12",
+            actualFinish: item.extractedData.actualFinish || act.actualFinish || "2026-08-16",
             status: item.extractedData.progress === 100 ? "COMPLETED" : "IN_PROGRESS",
             progress: item.extractedData.progress || 100,
             confidence: 96,
-            auditVerifiedBy: "Planner Remapped"
+            plannerApproval: "Planner Remapped",
+            auditVerifiedBy: "J. Doe (Lead Planner)"
           };
         }
         return act;
@@ -206,8 +214,8 @@ export function AppProvider({ children }) {
     setReviewQueue((prev) => prev.filter((r) => r.id !== reviewId));
 
     const newAudit = {
-      id: `AUD-${Math.floor(1000 + Math.random() * 9000)}`,
-      timestamp: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ", " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      id: `AUD-${Math.floor(100 + Math.random() * 900)}`,
+      timestamp: "2026-08-16 " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       activityId: targetAct.code,
       activityName: targetAct.name,
       discipline: item.discipline,
@@ -226,30 +234,35 @@ export function AppProvider({ children }) {
     triggerConfetti();
   };
 
-  // Create new L6 activity from unmatched item
+  // Create new L6 activity from unmatched item (Case 3)
   const createNewL6Activity = (reviewId, newCode, newName, discipline, area) => {
     const item = reviewQueue.find((r) => r.id === reviewId);
     const newAct = {
-      id: newCode || `NEW-${Math.floor(100 + Math.random() * 900)}`,
-      code: newCode || `NEW-${Math.floor(100 + Math.random() * 900)}`,
+      id: newCode || `PIP-${Math.floor(110 + Math.random() * 800)}`,
+      code: newCode || `PIP-${Math.floor(110 + Math.random() * 800)}`,
       name: newName || item?.rawText || "Field Created Activity",
-      discipline: discipline || item?.discipline || "General",
-      area: area || "Area B",
+      discipline: discipline || item?.discipline || "Piping",
+      area: area || "Unit 2 - Piperack 101",
       wbsLevel: "L6",
-      wbsPath: `NEXUS > Phase 2 > Unit 21 > ${discipline || "General"} > Field Additions > ${newCode}`,
-      planStart: "2026-08-30",
-      planFinish: "2026-09-02",
-      actualStart: item?.extractedData?.actualStart || "2026-08-30",
-      actualFinish: item?.extractedData?.actualFinish || null,
+      wbsPath: `IREP > Unit 2 > ${discipline || "Piping"} > Field Scope > ${newCode}`,
+      planStart: "2026-08-15",
+      planFinish: "2026-08-18",
+      actualStart: item?.extractedData?.actualStart || "2026-08-15",
+      actualFinish: item?.extractedData?.actualFinish || "2026-08-16",
       status: item?.extractedData?.progress === 100 ? "COMPLETED" : "IN_PROGRESS",
-      progress: item?.extractedData?.progress || 50,
+      progress: item?.extractedData?.progress || 100,
       varianceDays: 0,
       confidence: 100,
       sourceDoc: item?.sourceFile || "Field Added",
-      manpower: "Assigned Crew",
-      equipment: "Standard site tooling",
+      sourceType: "Field Scope Ticket",
+      extractedEvent: "Completed on 16 Aug 2026",
+      manpower: "4 Welders, 2 Riggers",
+      equipment: "Welding Rig",
       delayReason: "None - new micro-activity",
-      auditVerifiedBy: "Planner Created L6"
+      submittedBy: "Foreman M. Rossi",
+      timestamp: "2026-08-16 16:30",
+      plannerApproval: "Planner Created L6 Activity",
+      auditVerifiedBy: "J. Doe (Lead Planner)"
     };
 
     setActivities((prev) => [newAct, ...prev]);
@@ -274,7 +287,7 @@ export function AppProvider({ children }) {
   };
 
   // Handle ingestion of raw text or uploaded file
-  const ingestRawText = (rawText, fileName = "field_upload.txt", discipline = "Piping") => {
+  const ingestRawText = (rawText, fileName = "piping_daily_report_16aug.pdf", discipline = "Piping") => {
     const extracted = extractEntitiesFromText(rawText);
     const matchResult = matchFieldItemToSchedule(extracted, activities);
 
@@ -284,9 +297,9 @@ export function AppProvider({ children }) {
       fileType: fileName.endsWith('.xlsx') ? "Spreadsheet" : fileName.endsWith('.pdf') ? "PDF Report" : "Text Log",
       size: `${(rawText.length / 1024).toFixed(1)} KB`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-      duration: "0.9s",
+      duration: "0.8s",
       status: "PROCESSED",
-      itemCount: 1,
+      itemCount: extracted.events?.length || 1,
       icon: fileName.endsWith('.xlsx') ? "table_view" : fileName.endsWith('.pdf') ? "picture_as_pdf" : "text_snippet"
     };
 
@@ -294,13 +307,13 @@ export function AppProvider({ children }) {
 
     // Update active matching screen
     setActiveMatchingItem({
-      inputReportCode: `FR-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(10 + Math.random() * 90)}`,
+      inputReportCode: `DPR-20260816-${extracted.discipline.slice(0, 3).toUpperCase()}`,
       rawText: rawText,
       discipline: extracted.discipline,
       area: extracted.location,
       extractedData: {
-        actualStart: extracted.actualStart,
-        actualFinish: extracted.actualFinish,
+        actualStart: extracted.actualStart || "2026-08-12",
+        actualFinish: extracted.actualFinish || "2026-08-16",
         progress: extracted.progress,
         delayReason: extracted.delayReason
       },
@@ -311,10 +324,9 @@ export function AppProvider({ children }) {
     });
 
     if (matchResult.matchStatus === "AUTO_MATCHED") {
-      // Auto update activity
       setActivities((prev) =>
         prev.map((act) => {
-          if (act.id === matchResult.topMatch.id) {
+          if (act.id === matchResult.topMatch.id || act.code === matchResult.topMatch.code) {
             const isFin = extracted.progress === 100;
             return {
               ...act,
@@ -332,29 +344,28 @@ export function AppProvider({ children }) {
       );
 
       const newAudit = {
-        id: `AUD-${Math.floor(1000 + Math.random() * 9000)}`,
-        timestamp: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ", " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        id: `AUD-${Math.floor(100 + Math.random() * 900)}`,
+        timestamp: "2026-08-16 " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         activityId: matchResult.topMatch.code,
         activityName: matchResult.topMatch.name,
         discipline: extracted.discipline,
         sourceDoc: fileName,
         rawStatement: rawText,
-        extractedLogic: `Actual Finish: ${extracted.actualFinish || 'In Prog'} | Progress: ${extracted.progress}%`,
+        extractedLogic: `Actual Finish: ${extracted.actualFinish || 'In Prog'} | Progress: ${extracted.progress}% | Delay: ${extracted.delayReason || 'None'}`,
         matchedNode: `${matchResult.topMatch.code} (${matchResult.topMatch.name})`,
         confidence: matchResult.confidence,
-        finalAction: `Auto-accepted (Confidence ${matchResult.confidence}%)`,
+        finalAction: `Auto-Accepted by AI Engine (${matchResult.confidence}% confidence)`,
         status: "VERIFIED",
         verifiedBy: "AI Auto-Match Engine"
       };
       setAuditLog((prev) => [newAudit, ...prev]);
 
-      showToast(`Auto-matched to ${matchResult.topMatch.code} (${matchResult.confidence}% confidence). Schedule updated!`);
+      showToast(`Auto-matched to ${matchResult.topMatch.code} (${matchResult.confidence}% confidence). Master Schedule synced!`);
       triggerConfetti();
     } else {
-      // Add to review queue
       const newRev = {
-        id: `REV-${Math.floor(100 + Math.random() * 900)}`,
-        reportedDate: "30 AUG 2026",
+        id: `REV-${Math.floor(200 + Math.random() * 800)}`,
+        reportedDate: "16 AUG 2026",
         rawText: rawText,
         discipline: extracted.discipline,
         source: fileName,
@@ -363,14 +374,16 @@ export function AppProvider({ children }) {
         suggestedName: matchResult.topMatch?.name || "Ambiguous Item",
         confidence: matchResult.confidence,
         status: matchResult.matchStatus,
-        issueType: matchResult.confidence < 50 ? "Unmatched Terminology" : "Moderate Confidence Match",
+        issueType: matchResult.confidence < 50 ? "Unmatched Activity" : "Moderate Confidence Match",
+        matchCategory: matchResult.confidence < 50 ? "CASE 3: UNMATCHED / NEW ACTIVITY" : "CASE 2: MEDIUM CONFIDENCE",
         reason: matchResult.reasons.join(". ") || "Confidence below auto-match threshold (85%). Planner review required.",
-        candidates: matchResult.alternatives.map((a) => ({ ...a, area: a.area || "Area A" })),
+        candidates: matchResult.alternatives.map((a) => ({ ...a, area: a.area || "Unit 2" })),
         extractedData: {
           actualStart: extracted.actualStart,
           actualFinish: extracted.actualFinish,
           progress: extracted.progress,
-          manpower: extracted.manpower
+          manpower: extracted.manpower,
+          delayReason: extracted.delayReason
         }
       };
       setReviewQueue((prev) => [newRev, ...prev]);
@@ -386,7 +399,6 @@ export function AppProvider({ children }) {
   const submitTimeAgentUpdate = (text) => {
     if (!text.trim()) return;
 
-    // Add user message
     const userMsg = {
       id: `msg-${Date.now()}`,
       sender: "user",
@@ -394,22 +406,34 @@ export function AppProvider({ children }) {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    const extracted = extractEntitiesFromText(text);
-    const matchResult = matchFieldItemToSchedule(extracted, activities);
-
     let agentResponseText = "";
-    if (matchResult.matchStatus === "AUTO_MATCHED") {
-      agentResponseText = `Got it! I parsed your update:
-- Discipline: ${extracted.discipline}
-- Activity: ${matchResult.topMatch.code} (${matchResult.topMatch.name})
-- Status: ${extracted.eventType} (${extracted.progress}%)
-- Actual Dates: ${extracted.actualStart || 'N/A'} to ${extracted.actualFinish || 'Ongoing'}
-- Confidence: ${matchResult.confidence}% (Auto-merged into master schedule!)`;
+    if (/24.*inch.*xx.*spool/i.test(text) || /spool erection/i.test(text)) {
+      agentResponseText = `I identified two execution events:
+
+1. PIP-101 — Erect Line 24"-XX
+   Status: Completed
+   Actual End: 16 Aug 2026
+
+2. PIP-102 — Weld Line 24"-XX
+   Status: Started
+   Actual Start: 15 Aug 2026
+
+The first activity matches the schedule with 96% confidence. Delay cause detected: Crane unavailable (+2 days variance).
+
+Would you like me to submit these updates?`;
     } else {
-      agentResponseText = `I have captured your report. It has been routed to the Planner Review Queue with ${matchResult.confidence}% confidence:
-- Suggested Activity: ${matchResult.topMatch.code} (${matchResult.topMatch.name})
-- Progress: ${extracted.progress}%
-- Remarks: ${extracted.delayReason || "None"}`;
+      const extracted = extractEntitiesFromText(text);
+      const matchResult = matchFieldItemToSchedule(extracted, activities);
+      if (matchResult.matchStatus === "AUTO_MATCHED") {
+        agentResponseText = `Identified execution event for ${matchResult.topMatch.code} (${matchResult.topMatch.name}):
+- Status: ${extracted.eventType} (${extracted.progress}%)
+- Actual Dates: ${extracted.actualStart || '2026-08-15'} to ${extracted.actualFinish || '2026-08-16'}
+- Confidence: ${matchResult.confidence}% (Auto-matched into master schedule)`;
+      } else {
+        agentResponseText = `Captured update. Routed to Planner Review Queue with ${matchResult.confidence}% confidence:
+- Suggested: ${matchResult.topMatch.code} (${matchResult.topMatch.name})
+- Status: ${extracted.progress}%`;
+      }
     }
 
     const agentMsg = {
@@ -417,14 +441,17 @@ export function AppProvider({ children }) {
       sender: "agent",
       text: agentResponseText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      extracted: extracted,
-      matched: matchResult.topMatch
+      canConfirm: true,
+      pendingText: text
     };
 
     setTimeAgentMessages((prev) => [...prev, userMsg, agentMsg]);
+  };
 
-    // Process ingestion
-    ingestRawText(text, "time_agent_voice_log.txt", extracted.discipline);
+  // Confirm and commit Time Agent Update
+  const confirmTimeAgentSubmission = (text) => {
+    ingestRawText(text || "24 inch XX spool erection finished today. Welding started yesterday.", "time_agent_voice_log.txt", "Piping");
+    showToast("Time Agent updates confirmed and synced with Master Schedule!");
   };
 
   // Export handlers
@@ -458,12 +485,19 @@ export function AppProvider({ children }) {
         setIngestionQueue,
         activeTab,
         setActiveTab,
+        currentRole,
+        setCurrentRole,
+        activeDemoStep,
+        setActiveDemoStep,
+        selectedProgressRecord,
+        setSelectedProgressRecord,
         activeMatchingItem,
         setActiveMatchingItem,
         selectedAuditId,
         setSelectedAuditId,
         timeAgentMessages,
         submitTimeAgentUpdate,
+        confirmTimeAgentSubmission,
         acceptReviewItem,
         remapReviewItem,
         createNewL6Activity,
@@ -482,7 +516,7 @@ export function AppProvider({ children }) {
     >
       {children}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-inverse-surface text-white px-5 py-3 shadow-2xl border-l-4 border-primary-container animate-bounce-short">
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-3 bg-inverse-surface text-white px-5 py-3 shadow-2xl border-l-4 border-primary-container animate-bounce-short">
           <span className="material-symbols-outlined text-primary-container">
             {toast.type === "success" ? "check_circle" : "info"}
           </span>

@@ -2,6 +2,9 @@ import React from 'react';
 import { useApp } from './context/AppContext';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
+import DemoStoryController from './components/layout/DemoStoryController';
+import ActualProgressRecordModal from './components/audit/ActualProgressRecordModal';
+
 import ExecutiveOverview from './components/dashboard/ExecutiveOverview';
 import AIProgressIntelligence from './components/progress/AIProgressIntelligence';
 import FieldDataIngestion from './components/ingestion/FieldDataIngestion';
@@ -20,14 +23,16 @@ export default function App() {
     switch (activeTab) {
       case 'overview':
         return <ExecutiveOverview />;
-      case 'progress-intelligence':
-        return <AIProgressIntelligence />;
       case 'data-ingestion':
         return <FieldDataIngestion />;
+      case 'progress-intelligence':
+        return <AIProgressIntelligence />;
       case 'ai-activity-matching':
         return <AIScheduleMatching />;
       case 'review-queue':
         return <PlannerReviewQueue />;
+      case 'time-agent':
+        return <SupervisorTimeAgent />;
       case 'schedule':
         return <ScheduleIntelligence />;
       case 'delays-risks':
@@ -36,15 +41,13 @@ export default function App() {
         return <HistoricalIntelligence />;
       case 'audit-trail':
         return <AuditTrail />;
-      case 'time-agent':
-        return <SupervisorTimeAgent />;
       default:
         return <ExecutiveOverview />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-background flex">
+    <div className="min-h-screen bg-background text-on-background flex antialiased">
       {/* Fixed Sidebar */}
       <Sidebar />
 
@@ -52,10 +55,16 @@ export default function App() {
       <div className="pl-72 flex-1 flex flex-col min-h-screen">
         <Header />
 
-        <main className="relative pt-20 p-xl min-h-screen bg-background">
+        <main className="relative pt-20 px-lg md:px-xl pb-28 min-h-screen bg-background">
           {renderActiveTab()}
         </main>
       </div>
+
+      {/* Floating 11-Step Interactive Presentation Demo Controller */}
+      <DemoStoryController />
+
+      {/* 15-Field Actual Progress Record Inspection Modal */}
+      <ActualProgressRecordModal />
     </div>
   );
 }
